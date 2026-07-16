@@ -1,0 +1,30 @@
+{
+    "name": "depuracion_socios",
+    "description": "Depuración de socios duplicados: detección, golden record y consolidación",
+    "queries": [
+        {
+            "name": "universo",
+            "file": "universo.sql"
+        },
+        {
+            "name": "duplicados",
+            "file": "duplicados.sql"
+        },
+        {
+            "name": "golden_record",
+            "file": "golden_record.sql"
+        },
+        {
+            "name": "vuelos",
+            "file": "vuelos.sql"
+        },
+        {
+            "name": "acumulaciones",
+            "file": "acumulaciones.sql"
+        }
+    ],
+    "params": {
+        "export_format": "xlsx",
+        "include_inactive": false
+    }
+}

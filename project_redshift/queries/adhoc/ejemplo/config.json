@@ -1,0 +1,14 @@
+{
+    "name": "ejemplo",
+    "description": "Unión de socios mayores de edad que han tomado vuelos en 2025 y tengan puntos",
+    "queries": [
+        {
+            "name": "AM",
+            "file": "AM.sql"
+        },
+        {
+            "name": "golden",
+            "file": "golden.sql"
+        }
+    ]
+}

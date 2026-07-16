@@ -1,0 +1,18 @@
+{
+    "name": "validar_socios",
+    "description": "Validación del universo de socios, vuelos y estatus elite",
+    "queries": [
+        {
+            "name": "universo",
+            "file": "universo.sql"
+        },
+        {
+            "name": "vuelos",
+            "file": "vuelos.sql"
+        },
+        {
+            "name": "elite",
+            "file": "elite.sql"
+        }
+    ]
+}
