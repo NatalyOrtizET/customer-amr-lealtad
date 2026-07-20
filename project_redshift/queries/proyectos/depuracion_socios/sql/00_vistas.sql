@@ -1,0 +1,23 @@
+-- ==========================================================================
+-- 00 - VISTAS: Datasets filtrados de actividades aéreas, no aéreas y rewards
+-- Fuente original: 00_VISTAS.SAS
+-- Nota: Este archivo documenta las fuentes. Los otros queries ya
+--       referencian directamente las tablas con los filtros necesarios.
+-- ==========================================================================
+-- Parámetros base:
+--   FECHA = '2012-01-01'
+--   PROGRAM = 'PMS'
+-- AIR_ACT:
+-- SELECT * FROM ldz_cust_eng.ldz_air_activities_view_dyn
+-- WHERE transaction_date >= '2012-01-01'
+--   AND activity_date >= '2012-01-01'
+--   AND program_ind = 'PMS';
+-- NAIR_ACT:
+-- SELECT * FROM ldz_cust_eng.ldz_nonair_activities_view_dyn
+-- WHERE transaction_date >= '2012-01-01'
+--   AND activity_date >= '2012-01-01'
+--   AND program_ind = 'PMS';
+-- REWARDS_TXS:
+-- SELECT * FROM ldz_cust_eng.ldz_rewards_txs_view_dyn
+-- WHERE transaction_date >= '2012-01-01'
+--   AND program_ind = 'PMS';

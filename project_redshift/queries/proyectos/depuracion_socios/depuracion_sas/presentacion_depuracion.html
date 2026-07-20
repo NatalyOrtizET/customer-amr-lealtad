@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Depuración - Antigüedad de Socios</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:#0f1923;color:#e0e0e0;min-height:100vh}
+.slide{min-height:100vh;padding:60px 80px;display:flex;flex-direction:column;justify-content:center;border-bottom:2px solid #1e3a5f}
+h1{font-size:3rem;color:#4fc3f7;margin-bottom:20px;font-weight:300}
+h2{font-size:2rem;color:#81d4fa;margin-bottom:30px;font-weight:400}
+h3{font-size:1.4rem;color:#b3e5fc;margin-bottom:15px}
+.subtitle{font-size:1.3rem;color:#90a4ae;margin-bottom:40px}
+.mc{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:25px;margin:30px 0}
+.mcard{background:linear-gradient(135deg,#1a2a3a,#263238);border:1px solid #37474f;border-radius:12px;padding:25px;text-align:center}
+.mcard .num{font-size:2.5rem;font-weight:700;color:#4fc3f7}
+.mcard .num.red{color:#E63946}
+.mcard .num.green{color:#a5d6a7}
+.mcard .lbl{font-size:.9rem;color:#90a4ae;margin-top:8px}
+.meth{background:#1a2a3a;border-radius:12px;padding:30px;margin:20px 0}
+.meth ul{list-style:none;padding:0}
+.meth li{padding:8px 0;padding-left:20px;position:relative;color:#b0bec5}
+.meth li::before{content:"\25B8";position:absolute;left:0;color:#4fc3f7}
+.tag{display:inline-block;background:#263238;border:1px solid #455a64;border-radius:6px;padding:4px 10px;font-size:.8rem;margin:3px;color:#b0bec5}
+.img-container{text-align:center;margin:30px 0}
+.img-container img{max-width:100%;border-radius:12px;border:1px solid #37474f}
+.img-container .caption{font-size:.85rem;color:#90a4ae;margin-top:10px}
+.tc{overflow-x:auto;margin:30px 0;border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+thead th{background:#1a237e;color:#e8eaf6;padding:12px 16px;text-align:left;font-weight:600;text-transform:uppercase;font-size:.75rem}
+tbody td{padding:12px 16px;border-bottom:1px solid #1e3a5f}
+tbody tr:nth-child(even){background:rgba(255,255,255,.03)}
+tbody tr:hover{background:rgba(79,195,247,.08)}
+.highlight-row{background:rgba(230,57,70,.12)!important;border-left:4px solid #E63946}
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin:30px 0}
+.nav{position:fixed;right:30px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:100}
+.nav a{width:12px;height:12px;border-radius:50%;background:#37474f;display:block;transition:all .3s}
+.nav a:hover{background:#4fc3f7;transform:scale(1.3)}
+.diff-box{background:linear-gradient(135deg,#1b5e20,#2e7d32);border:2px solid #4caf50;border-radius:12px;padding:30px;margin:20px 0}
+.diff-box h3{color:#fff}
+.diff-box .big-num{font-size:3rem;font-weight:700;color:#ffcc80;margin-top:10px}
+</style>
+</head>
+<body>
+<nav class="nav"><a href="#s1"></a><a href="#s2"></a><a href="#s3"></a><a href="#s4"></a><a href="#s5"></a></nav>
+
+<section class="slide" id="s1">
+<h1>Depuración de Socios</h1>
+<p class="subtitle">Análisis de antigüedad y movimientos - Base de socios</p>
+<div class="mc">
+<div class="mcard"><div class="num">6,426,678</div><div class="lbl">Total Socios (Base completa)</div></div>
+<div class="mcard"><div class="num red">2,709,640</div><div class="lbl">Socios con antigüedad ≤27 años</div></div>
+<div class="mcard"><div class="num green">3,717,038</div><div class="lbl">Diferencia (socios restantes)</div></div>
+</div>
+<div style="margin-top:30px">
+<span class="tag">ANIO_ANTIGUEDAD</span>
+<span class="tag">MEMBERSHIP_NUMBER</span>
+<span class="tag">CHARGES</span>
+</div>
+</section>
+
+<section class="slide" id="s2">
+<h2>Distribución por Año de Antigüedad - Base Completa</h2>
+<p style="color:#90a4ae;margin-bottom:10px">Total: <b style="color:#4fc3f7">6,426,678</b> socios | Años 2 a 10 resaltados en rojo</p>
+<div class="img-container">
+<img src="COUNT_PERIODO_ANIO.png" alt="Histograma de antigüedad - Base completa">
+<div class="caption">Distribución de socios por año de antigüedad - Todos los socios</div>
+</div>
+</section>
+
+<section class="slide" id="s3">
+<h2>Distribución por Año de Antigüedad - Filtro ≤27 años</h2>
+<p style="color:#90a4ae;margin-bottom:10px">Total: <b style="color:#E63946">2,709,640</b> socios | Años 2 a 10 resaltados en rojo</p>
+<div class="img-container">
+<img src="COUNT_PERIODO_ANIO_27.png" alt="Histograma de antigüedad - Filtro 27">
+<div class="caption">Distribución de socios con antigüedad ≤27 años</div>
+</div>
+</section>
+
+<section class="slide" id="s4">
+<h2>Diferencia entre Bases</h2>
+<div class="diff-box">
+<h3>Socios que no están en la base filtrada (≤27 años)</h3>
+<div class="big-num">~3,717,038 socios</div>
+<p style="color:#a5d6a7;margin-top:10px">6,426,678 - 2,709,640 = 3,717,038</p>
+</div>
+<div class="meth"><h3>Estos socios tienen los siguientes movimientos (CHARGE)</h3><ul>
+<li>La diferencia corresponde a socios con antigüedad mayor a 27 años</li>
+<li>Sus movimientos registrados se desglosan en la tabla siguiente</li>
+</ul></div>
+<div class="tc">
+<table>
+<thead><tr><th>#</th><th>CHARGE</th><th style="text-align:right">COUNT_of_MEMBERSHIP_NUMBER</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>ADJUSTMENT FOR RETURN (REGULAR)</td><td style="text-align:right">1</td></tr>
+<tr class="highlight-row"><td>2</td><td>ENROLLMENT</td><td style="text-align:right">3,707,242</td></tr>
+<tr><td>3</td><td>PROMO</td><td style="text-align:right">128,830</td></tr>
+<tr><td>4</td><td>REGULAR CHARGES</td><td style="text-align:right">21,987</td></tr>
+<tr><td>5</td><td>TIER CHANGE</td><td style="text-align:right">2,328</td></tr>
+</tbody>
+</table>
+</div>
+<div class="meth"><h3>Observaciones</h3><ul>
+<li><b>96.0%</b> de la diferencia corresponde a ENROLLMENT (3,707,242 socios)</li>
+<li>Solo <b>21,987</b> tienen REGULAR CHARGES (0.57%)</li>
+<li>PROMO representa 128,830 socios (3.3%)</li>
+<li>La gran mayoría solo se inscribió pero no generó actividad significativa</li>
+</ul></div>
+</section>
+
+<section class="slide" id="s5">
+<h2>Resumen Ejecutivo</h2>
+<div class="cg">
+<div class="meth"><h3 style="color:#4fc3f7">Base Completa</h3><ul>
+<li>Total: <b style="color:#4fc3f7">6,426,678</b> socios</li>
+<li>Incluye todos los años de antigüedad (2 a 61)</li>
+<li>Concentración principal en años 2-10</li>
+</ul></div>
+<div class="meth"><h3 style="color:#E63946">Base Filtrada (≤27 años)</h3><ul>
+<li>Total: <b style="color:#E63946">2,709,640</b> socios</li>
+<li>Antigüedad máxima de 27 años</li>
+<li>Socios con mayor probabilidad de actividad</li>
+</ul></div>
+</div>
+<div class="diff-box">
+<h3>Conclusión</h3>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-top:20px">
+<div><span style="color:#90a4ae;font-size:.8rem">DIFERENCIA</span><div style="font-size:2rem;font-weight:700;color:#ffcc80">~3.7M</div></div>
+<div><span style="color:#90a4ae;font-size:.8rem">TIPO PRINCIPAL</span><div style="font-size:2rem;font-weight:700;color:#fff">ENROLLMENT</div></div>
+<div><span style="color:#90a4ae;font-size:.8rem">% ENROLLMENT</span><div style="font-size:2rem;font-weight:700;color:#a5d6a7">96%</div></div>
+</div>
+<p style="color:#a5d6a7;margin-top:20px;font-size:1rem">Los ~3.7M de socios de diferencia son principalmente enrollments sin actividad posterior significativa.</p>
+</div>
+</section>
+
+</body>
+</html>
