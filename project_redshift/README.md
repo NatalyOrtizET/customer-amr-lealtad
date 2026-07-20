@@ -1,78 +1,57 @@
-# Project Redshift — Framework de Análisis
+# Project Redshift — Framework de Análisis CRM
 
-Framework profesional en Python para ejecutar análisis de datos sobre Amazon Redshift. Diseñado para ser modular, escalable y reutilizable.
-
----
-
-## Tabla de Contenidos
-
-- [Instalación](#instalación)
-- [Configuración](#configuración)
-- [Estructura del Proyecto](#estructura-del-proyecto)
-- [Cómo usar el framework](#cómo-usar-el-framework)
-- [Crear un nuevo Ad Hoc](#crear-un-nuevo-ad-hoc)
-- [Crear un nuevo Proyecto](#crear-un-nuevo-proyecto)
-- [Ejecución](#ejecución)
-- [Exportaciones](#exportaciones)
-- [Logs](#logs)
+Framework en Python para ejecutar queries contra Amazon Redshift. Diseñado para el equipo de Customer & Lealtad.
 
 ---
 
-## Instalación
+## Inicio Rápido (5 minutos)
 
 ### 1. Clonar el repositorio
 
 ```bash
 git clone <url-del-repo>
+cd cutomer-amr-lealtad
+```
+
+### 2. Crear entorno virtual e instalar dependencias
+
+```bash
 cd project_redshift
-```
-
-### 2. Crear un entorno virtual
-
-```bash
-python -m venv venv
-```
-
-**Windows:**
-```bash
-venv\Scripts\activate
-```
-
-**Mac/Linux:**
-```bash
-source venv/bin/activate
-```
-
-### 3. Instalar dependencias
-
-```bash
+python -m venv ..\.venv
+..\.venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
----
+### 3. Configurar credenciales
 
-## Configuración
+Crea o edita el archivo `config/credentials.json`:
 
-### Archivo `.env`
+```json
+{
+    "DEV": {
+        "host": "tu-cluster-dev.region.redshift.amazonaws.com",
+        "port": 5439,
+        "database": "tu_base",
+        "user": "tu_usuario",
+        "password": "tu_password"
+    },
+    "PROD": {
+        "host": "tu-cluster-prod.region.redshift.amazonaws.com",
+        "port": 5439,
+        "database": "tu_base",
+        "user": "tu_usuario",
+        "password": "tu_password"
+    }
+}
+```
 
-Copia el archivo de ejemplo y completa tus credenciales:
+> Este archivo NO se sube a git. Pide las credenciales al administrador del equipo.
+
+### 4. Probar conexión
 
 ```bash
-copy config\.env.example config\.env
+python scripts/test_connection.py
 ```
-
-Edita `config/.env` con tus datos de conexión:
-
-```env
-REDSHIFT_HOST=tu-cluster.region.redshift.amazonaws.com
-REDSHIFT_PORT=5439
-REDSHIFT_DATABASE=tu_base_de_datos
-REDSHIFT_USER=tu_usuario
-REDSHIFT_PASSWORD=tu_password
-ENVIRONMENT=DEV
-```
-
-> **Importante:** El archivo `.env` está en el `.gitignore`. Nunca subas credenciales al repositorio.
 
 ---
 
@@ -80,218 +59,228 @@ ENVIRONMENT=DEV
 
 ```
 project_redshift/
-├── config/                    # Configuración global
-│   ├── settings.py            # Variables de entorno y rutas
-│   ├── constants.py           # Constantes del framework
-│   └── .env                   # Credenciales (NO se sube a git)
+├── config/                         # Configuración y credenciales
+│   ├── credentials.json            # Credenciales por ambiente (NO va a git)
+│   ├── settings.py                 # Rutas y carga de config
+│   └── constants.py                # Constantes del framework
 │
-├── connection/                # Módulo de conexión
-│   └── redshift_connection.py # Clase RedshiftConnection
+├── connection/                     # Módulo de conexión a Redshift
+│   └── redshift_connection.py
 │
-├── queries/                   # Todos los análisis
-│   ├── adhoc/                 # Análisis Ad Hoc (rápidos, puntuales)
-│   │   └── validar_socios/    # Ejemplo de Ad Hoc
-│   │       ├── sql/           # Consultas SQL
-│   │       ├── config.json    # Configuración del análisis
-│   │       ├── main.py        # Procesamiento (opcional)
-│   │       └── README.md      # Documentación
+├── queries/                        # Todos los análisis viven aquí
+│   ├── adhoc/                      # Análisis puntuales y rápidos
+│   │   ├── ejemplo/                # Ejemplo base para copiar
+│   │   ├── validar_socios/
+│   │   └── multiplica_Hugo/
 │   │
-│   └── proyectos/             # Proyectos (complejos, largo plazo)
-│       └── depuracion_socios/ # Ejemplo de Proyecto
-│           ├── sql/           # Consultas SQL
-│           ├── config.json    # Configuración
-│           ├── main.py        # Procesamiento
-│           ├── helpers.py     # Funciones auxiliares
-│           └── README.md      # Documentación
+│   └── proyectos/                  # Proyectos complejos (largo plazo)
+│       └── depuracion_socios/
+│           ├── sql/                # Archivos .sql individuales
+│           ├── queries.py          # Queries factorizadas como variables Python
+│           ├── config.json
+│           ├── main.py
+│           └── helpers.py
 │
-├── scripts/                   # Scripts ejecutables
-│   └── execute_query.py       # Ejecutor principal
+├── scripts/                        # Scripts ejecutables
+│   ├── execute_query.py            # Ejecutor de análisis completos
+│   ├── run_sql.py                  # Ejecutor rápido de queries individuales
+│   └── test_connection.py          # Probar conexión
 │
-├── exports/                   # Archivos exportados
-├── logs/                      # Logs de ejecución
-├── requirements.txt           # Dependencias
-└── README.md                  # Este archivo
+├── exports/                        # Archivos exportados (csv, xlsx, etc.)
+├── logs/                           # Logs de ejecución
+└── requirements.txt                # Dependencias Python
 ```
 
 ---
 
-## Cómo usar el framework
+## Cómo ejecutar queries
 
-El flujo es simple:
-
-1. Crea una carpeta para tu análisis
-2. Agrega tus archivos SQL
-3. Crea un `config.json`
-4. (Opcional) Crea un `main.py` para procesar resultados
-5. Ejecuta con un solo comando
-
----
-
-## Crear un nuevo Ad Hoc
-
-Un Ad Hoc es un análisis rápido y puntual. Para crear uno nuevo:
-
-### 1. Crear la carpeta
+Todos los comandos se ejecutan desde la carpeta `project_redshift/`:
 
 ```bash
-mkdir queries\adhoc\mi_nuevo_adhoc
-mkdir queries\adhoc\mi_nuevo_adhoc\sql
+cd project_redshift
 ```
 
-### 2. Crear los archivos SQL
+### Opción A: Ejecutar un archivo .sql directamente
 
-Agrega uno o más archivos `.sql` en la carpeta `sql/`:
+```bash
+python scripts/run_sql.py --file queries/proyectos/depuracion_socios/sql/01_mtp.sql
+```
 
-```sql
--- queries/adhoc/mi_nuevo_adhoc/sql/consulta_principal.sql
+### Opción B: Ejecutar una variable Python (queries factorizadas)
+
+```bash
+python scripts/run_sql.py --query queries.proyectos.depuracion_socios.queries.mtp
+```
+
+### Opción C: Query inline rápida
+
+```bash
+python scripts/run_sql.py --sql "SELECT COUNT(*) FROM ldz_cust_eng.ldz_dm_status_enhancements"
+```
+
+### Opciones adicionales
+
+| Flag | Corto | Descripción |
+|------|-------|-------------|
+| `--count` | `-c` | Envuelve la query en COUNT(*) |
+| `--limit N` | `-l N` | Mostrar máximo N filas (default: 50, 0=todas) |
+| `--export archivo` | `-x` | Exportar resultado a csv/xlsx |
+| `--env PROD` | `-e` | Cambiar ambiente (default: DEV) |
+
+**Ejemplos combinados:**
+
+```bash
+# Count de socios MTP:
+python scripts/run_sql.py --query queries.proyectos.depuracion_socios.queries.mtp --count
+
+# Ver solo 10 filas del historial de tarjetas:
+python scripts/run_sql.py --file queries/proyectos/depuracion_socios/sql/09_card_history.sql --limit 10
+
+# Exportar socios filtro a CSV:
+python scripts/run_sql.py --query queries.proyectos.depuracion_socios.queries.socios_filtro --export socios_filtro.csv
+
+# Query en producción:
+python scripts/run_sql.py --query queries.proyectos.depuracion_socios.queries.mtp --env PROD
+```
+
+---
+
+## Cómo funcionan las queries factorizadas (queries.py)
+
+Para proyectos complejos como `depuracion_socios`, las queries están en un archivo Python donde cada query es una variable reutilizable:
+
+```python
+# queries.py
+
+# Query base - se puede ejecutar sola
+mtp = """
+SELECT DISTINCT membership_number
+FROM ldz_cust_eng.ldz_dm_status_enhancements
+WHERE cobrand_status = 'V'
+  AND enhancement_code IN ('MKMPA', 'MKMPB', ...)
+"""
+
+# Query compuesta - reutiliza las anteriores como subqueries
+socios_filtro = f"""
 SELECT *
-FROM schema.mi_tabla
-WHERE condicion = 'valor'
-LIMIT 1000;
+FROM ldz_cust_eng.ldz_adq_names_ls t1
+WHERE t1.membership_number NOT IN ({mtp})
+  AND t1.membership_number NOT IN ({cobrand})
+  ...
+"""
 ```
 
-### 3. Crear `config.json`
+**Ventajas:**
+- Cada query chica se puede probar individualmente
+- Los queries grandes reusan las chicas sin duplicar código
+- No se crean tablas temporales
+- Un solo `SELECT` va a Redshift
+
+**Variables disponibles en `depuracion_socios/queries.py`:**
+
+| Variable | Descripción |
+|----------|-------------|
+| `mtp` | Socios con MTP vigente |
+| `cobrand` | Socios con cobrand AMX/SE/IND |
+| `rep_legal` | Representantes legales corporativos |
+| `pool_family` | Socios en pool familiar |
+| `desafios` | Socios con desafío vigente |
+| `socios_24m` | Socios inscritos últimos 24 meses |
+| `cts_test_prod` | Cuentas test productivas |
+| `pts_tier` | Puntos tier por año (2023-2026) |
+| `card_history` | Tier actual por socio |
+| `ultima_acc` | Última fecha de acumulación |
+| `ultima_rwd` | Última fecha de redención |
+| `tier_3anios` | Puntos tier últimos 3 años |
+| `futuros_vuelos` | Socios con vuelo futuro |
+| `socios_filtro` | Cruce principal con todas las exclusiones |
+| `socios_banderas` | Todas las banderas de clasificación |
+| `depuracion_flags_v2` | Banderas + vuelos futuros |
+| `histograma` | Resumen por rango balance/movimiento |
+
+---
+
+## Ejecutar un análisis completo (con main.py)
+
+Para proyectos que tienen `config.json` + `main.py`:
+
+```bash
+python scripts/execute_query.py --type adhoc --name ejemplo
+python scripts/execute_query.py --type proyectos --name depuracion_socios
+```
+
+Esto ejecuta todas las queries del `config.json` en orden, pasa los DataFrames al `main.py`, y exporta los resultados.
+
+---
+
+## Crear un nuevo análisis
+
+### Ad Hoc (rápido, puntual)
+
+```bash
+mkdir queries\adhoc\mi_analisis
+mkdir queries\adhoc\mi_analisis\sql
+```
+
+1. Crea tus archivos `.sql` en la carpeta `sql/`
+2. Crea `config.json`:
 
 ```json
 {
-    "name": "mi_nuevo_adhoc",
-    "description": "Descripción breve del análisis",
+    "name": "mi_analisis",
+    "description": "Qué hace este análisis",
     "queries": [
-        {
-            "name": "consulta_principal",
-            "file": "consulta_principal.sql"
-        }
+        { "name": "resultado", "file": "mi_query.sql" }
     ]
 }
 ```
 
-### 4. (Opcional) Crear `main.py`
-
-```python
-import pandas as pd
-
-
-def run(dataframes: dict[str, pd.DataFrame], config: dict) -> None:
-    """Punto de entrada del análisis."""
-    df = dataframes["consulta_principal"]
-    
-    # Tu procesamiento aquí
-    print(f"Registros obtenidos: {len(df):,}")
-```
-
-### 5. Ejecutar
+3. (Opcional) Crea `main.py` para procesar resultados
+4. Ejecuta:
 
 ```bash
-python scripts/execute_query.py adhoc mi_nuevo_adhoc
+python scripts/execute_query.py --type adhoc --name mi_analisis
 ```
 
----
+### Proyecto (complejo, largo plazo)
 
-## Crear un nuevo Proyecto
-
-Un Proyecto es un análisis más complejo, con múltiples queries y procesamiento elaborado.
-
-### 1. Crear la estructura
-
-```bash
-mkdir queries\proyectos\mi_proyecto
-mkdir queries\proyectos\mi_proyecto\sql
-```
-
-### 2. Agregar SQL, config.json y main.py
-
-Mismo proceso que un Ad Hoc, pero puedes agregar:
-
-- **Múltiples consultas SQL** sin límite
-- **`helpers.py`** con funciones reutilizables del proyecto
-- **Exportaciones** a Excel, CSV, Parquet o JSON
-
-### 3. Ejecutar
-
-```bash
-python scripts/execute_query.py proyectos mi_proyecto
-```
+Mismo proceso pero en `queries/proyectos/`. Puedes agregar `helpers.py` y `queries.py` para factorizar.
 
 ---
 
-## Ejecución
+## Esquemas en Redshift
 
-El comando general es:
+Los esquemas principales que usamos:
 
-```bash
-python scripts/execute_query.py <tipo> <nombre>
-```
-
-**Tipos válidos:**
-- `adhoc` — Análisis rápidos y puntuales
-- `proyectos` — Proyectos complejos
-
-**Ejemplos:**
-
-```bash
-python scripts/execute_query.py adhoc validar_socios
-python scripts/execute_query.py proyectos depuracion_socios
-```
-
-### ¿Qué hace el ejecutor?
-
-1. Localiza la carpeta del análisis
-2. Lee `config.json`
-3. Ejecuta cada query SQL en orden
-4. Guarda resultados en DataFrames
-5. Busca `main.py` y lo ejecuta
-6. Pasa todos los DataFrames al `main.py`
+| Esquema | Tipo | Tablas comunes |
+|---------|------|----------------|
+| `ldz_cust_eng` | Landing zone | `ldz_dm_status_enhancements`, `ldz_dm_golden_record`, `ldz_dm_card_history`, `ldz_adq_names_ls`, `ldz_air_activities_view_dyn`, `ldz_nonair_activities_view_dyn`, `ldz_rewards_txs_view_dyn` |
+| `mdz_cust_eng` | Modelado | `mdz_masters_ressuptktpax_tr`, `mdz_cdb_customer360_tr_full`, `mdz_cdb_c_uniid_pnr_tr` |
 
 ---
 
-## Exportaciones
+## Reglas del equipo
 
-Desde `main.py` o `helpers.py` puedes exportar a:
-
-| Formato  | Extensión | Librería  |
-|----------|-----------|-----------|
-| Excel    | .xlsx     | openpyxl  |
-| CSV      | .csv      | pandas    |
-| Parquet  | .parquet  | pyarrow   |
-| JSON     | .json     | pandas    |
-
-Los archivos se guardan en la carpeta `exports/`.
+- **Credenciales:** Nunca subir `credentials.json` a git
+- **Branches:** Trabaja en tu rama, haz PR a main
+- **Naming:** Usa nombres descriptivos para carpetas de análisis
+- **SQL:** No crear tablas temporales — todo en SELECT puros
+- **Documentación:** Cada análisis debe tener al menos un README o descripción en config.json
 
 ---
 
-## Logs
+## Troubleshooting
 
-Cada ejecución genera un log en `logs/` con:
-
-- Fecha y hora
-- Queries ejecutadas
-- Duración de cada query
-- Registros obtenidos
-- Errores (si los hay)
-
-Formato del archivo: `execution_<tipo>_<nombre>_<timestamp>.log`
+| Problema | Solución |
+|----------|----------|
+| `ModuleNotFoundError` | Asegúrate de estar en `project_redshift/` y con el venv activado |
+| `ConnectionError` | Verifica credenciales y que estés en la VPN |
+| `FileNotFoundError` en SQL | Revisa que el path sea relativo a `project_redshift/` |
+| `No se encontró credentials.json` | Crea el archivo en `config/credentials.json` |
 
 ---
 
-## Buenas Prácticas
+## Contacto
 
-- **Nunca modifiques `execute_query.py`** para agregar nuevos análisis
-- Solo agrega carpetas con SQL + config.json
-- Mantén cada análisis **autocontenido**
-- Documenta cada análisis con un `README.md`
-- Usa `helpers.py` para funciones reutilizables dentro de un proyecto
-- Las credenciales van **exclusivamente** en el `.env`
-
----
-
-## Escalabilidad Futura
-
-El framework está preparado para agregar:
-
-- Múltiples ambientes (DEV, QA, PROD)
-- Múltiples conexiones a bases de datos
-- Otros motores (PostgreSQL, MySQL, etc.)
-- Parámetros dinámicos en SQL
-- Procedimientos almacenados
-- Dashboards y reportes automatizados
-- Scheduling / automatizaciones
+Si tienes dudas, contacta al equipo de Customer Analytics.
