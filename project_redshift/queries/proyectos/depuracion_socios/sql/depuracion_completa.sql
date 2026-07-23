@@ -780,3 +780,5 @@ SELECT
 FROM #universo_final
 GROUP BY 1, 2, 3
 ORDER BY flag_sin_tier, flag_movimiento, rango_balance;
+
+
