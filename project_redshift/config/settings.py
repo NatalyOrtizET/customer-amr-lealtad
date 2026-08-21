@@ -38,6 +38,9 @@ def get_redshift_config() -> dict[str, str | int]:
         FileNotFoundError: Si no existe credentials.json.
         KeyError: Si el ambiente solicitado no existe en el JSON.
     """
+    # Leer ambiente en tiempo de ejecución (no solo al importar)
+    env = os.getenv("ENVIRONMENT", ENVIRONMENT).upper()
+
     if not CREDENTIALS_FILE.exists():
         raise FileNotFoundError(
             f"No se encontró {CREDENTIALS_FILE}.\n"
@@ -47,11 +50,11 @@ def get_redshift_config() -> dict[str, str | int]:
     with open(CREDENTIALS_FILE, "r", encoding="utf-8") as f:
         credentials = json.load(f)
 
-    if ENVIRONMENT not in credentials:
+    if env not in credentials:
         available = ", ".join(credentials.keys())
         raise KeyError(
-            f"Ambiente '{ENVIRONMENT}' no encontrado en credentials.json.\n"
+            f"Ambiente '{env}' no encontrado en credentials.json.\n"
             f"Ambientes disponibles: {available}"
         )
 
-    return credentials[ENVIRONMENT]
+    return credentials[env]

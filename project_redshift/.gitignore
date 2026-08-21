@@ -25,11 +25,10 @@ env/
 *.swp
 *.swo
 
-# Exports
-exports/*.xlsx
-exports/*.csv
-exports/*.parquet
-exports/*.json
+# Exports (cualquier ruta)
+**/*.xlsx
+**/*.csv
+**/*.parquet
 
 # Logs
 logs/*.log
