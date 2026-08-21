@@ -1,0 +1,4 @@
+# Dependencias del proyecto Duplicados
+polars>=0.20.0
+pyarrow>=14.0.0
+psycopg2-binary>=2.9.9

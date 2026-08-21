@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Depuración de Base de Socios - Resultados</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0a1628; color: #e0e0e0; }
+        
+        .slide {
+            width: 100%;
+            padding: 60px 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            page-break-after: always;
+        }
+
+        /* Slide 1 - Portada */
+        .slide-cover {
+            background: linear-gradient(135deg, #0a1628 0%, #1a3a5c 50%, #0d47a1 100%);
+            color: white;
+            text-align: center;
+            min-height: 100vh;
+            justify-content: center;
+        }
+        .slide-cover h1 { font-size: 3em; margin-bottom: 20px; font-weight: 300; }
+        .slide-cover h2 { font-size: 1.5em; font-weight: 300; color: #90caf9; margin-bottom: 40px; }
+        .slide-cover .date { font-size: 1.1em; color: #b0bec5; }
+        .slide-cover .logo { font-size: 1.8em; font-weight: bold; margin-bottom: 40px; color: #e53935; }
+
+        /* Slide general */
+        .slide-content { background: #0f1f36; border-radius: 0; }
+        .slide-content h2 { 
+            font-size: 2em; color: #90caf9; margin-bottom: 20px; 
+            padding-bottom: 12px; border-bottom: 3px solid #e53935;
+        }
+        .slide-content h3 { font-size: 1.4em; color: #bbdefb; margin: 15px 0 8px; }
+
+        /* Tablas */
+        table { 
+            width: 100%; border-collapse: collapse; margin: 15px 0; 
+            font-size: 0.95em;
+        }
+        th { 
+            background: #1a3a5c; color: #90caf9; padding: 12px 16px; 
+            text-align: left; font-weight: 500;
+        }
+        td { padding: 10px 16px; border-bottom: 1px solid #1e3a5f; color: #cfd8dc; }
+        tr:nth-child(even) { background: #0a1e38; }
+        tr.highlight { background: #0d2b4a; font-weight: 600; color: #fff; }
+        tr.total { background: #e53935; color: white; font-weight: bold; }
+        td.number { text-align: right; font-family: 'Consolas', monospace; }
+
+        /* KPI boxes */
+        .kpi-grid { 
+            display: grid; grid-template-columns: repeat(3, 1fr); 
+            gap: 20px; margin: 20px 0; 
+        }
+        .kpi-box { 
+            background: #132a45; border-radius: 12px; padding: 25px; 
+            text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            border-top: 4px solid #42a5f5;
+        }
+        .kpi-box.red { border-top-color: #e53935; }
+        .kpi-box.green { border-top-color: #66bb6a; }
+        .kpi-box .value { font-size: 2.2em; font-weight: bold; color: #ffffff; }
+        .kpi-box .label { font-size: 0.9em; color: #90a4ae; margin-top: 8px; }
+        .kpi-box .delta { font-size: 1em; color: #ef5350; margin-top: 5px; }
+        .kpi-box .delta.positive { color: #66bb6a; }
+
+        /* Comparativa */
+        .comparison {
+            display: grid; grid-template-columns: 1fr 80px 1fr;
+            gap: 20px; align-items: center; margin: 20px 0;
+        }
+        .comp-box {
+            background: #132a45; border-radius: 12px; padding: 25px;
+            text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        .comp-box.before { border-left: 5px solid #546e7a; }
+        .comp-box.after { border-left: 5px solid #66bb6a; }
+        .comp-box .title { font-size: 0.85em; color: #90a4ae; text-transform: uppercase; letter-spacing: 1px; }
+        .comp-box .value { font-size: 2em; font-weight: bold; color: #ffffff; margin: 10px 0; }
+        .comp-box .sub { font-size: 0.9em; color: #78909c; }
+        .arrow { font-size: 2.5em; color: #e53935; text-align: center; }
+
+        /* Notas */
+        .note {
+            background: #1a2e1a; border-left: 4px solid #f57c00;
+            padding: 12px 16px; margin: 12px 0; border-radius: 0 8px 8px 0;
+            font-size: 0.9em; color: #cfd8dc;
+        }
+        .note strong { color: #ffb74d; }
+
+        /* Bullet points */
+        ul { margin: 10px 0 10px 30px; }
+        li { margin: 5px 0; line-height: 1.5; color: #cfd8dc; }
+
+        /* Footer */
+        .footer { 
+            text-align: center; font-size: 0.8em; color: #546e7a; 
+            margin-top: 20px; padding-top: 15px; border-top: 1px solid #1e3a5f;
+        }
+
+        @media print {
+            .slide { page-break-after: always; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- SLIDE 1: PORTADA -->
+<div class="slide slide-cover">
+    <div class="logo">AEROMÉXICO REWARDS</div>
+    <h1>Depuración de Base de Socios</h1>
+    <h2>Impacto de la integración de duplicados en Universo 1</h2>
+    <p class="date">Agosto 2026 | Customer Engineering</p>
+</div>
+
+<!-- SLIDE 2: PANORAMA GENERAL -->
+<div class="slide slide-content">
+    <h2>Panorama General de la Base</h2>
+    <p style="margin-bottom: 20px; color: #b0bec5;">Total de socios en base: <strong style="font-size: 1.3em; color: #fff;">14,868,607</strong></p>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Estatus</th>
+                <th>Cantidad</th>
+                <th>% del Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr class="highlight">
+                <td><strong>ACT</strong> (Activos)</td>
+                <td class="number">13,700,057</td>
+                <td class="number">92.14%</td>
+            </tr>
+            <tr>
+                <td>CAN (Cancelados)</td>
+                <td class="number">1,042,792</td>
+                <td class="number">7.01%</td>
+            </tr>
+            <tr>
+                <td>MRG (Merged)</td>
+                <td class="number">76,132</td>
+                <td class="number">0.51%</td>
+            </tr>
+            <tr>
+                <td>INV (Inválidos)</td>
+                <td class="number">48,537</td>
+                <td class="number">0.33%</td>
+            </tr>
+            <tr>
+                <td>PND (Pendientes)</td>
+                <td class="number">879</td>
+                <td class="number">0.01%</td>
+            </tr>
+            <tr>
+                <td>DCD (Fallecidos)</td>
+                <td class="number">174</td>
+                <td class="number">0.00%</td>
+            </tr>
+            <tr>
+                <td>INA (Inactivos)</td>
+                <td class="number">36</td>
+                <td class="number">0.00%</td>
+            </tr>
+            <tr class="total">
+                <td>TOTAL</td>
+                <td class="number">14,868,607</td>
+                <td class="number">100%</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="note">
+        <strong>Foco:</strong> El análisis de depuración se centra en los <strong>13.7M de socios activos</strong> (92% de la base).
+    </div>
+</div>
+
+<!-- SLIDE 3: UNIVERSO 1 ANTES -->
+<div class="slide slide-content">
+    <h2>Universo 1 — Situación Anterior</h2>
+    
+    <div class="kpi-grid">
+        <div class="kpi-box">
+            <div class="value">5,285,869</div>
+            <div class="label">Socios en Universo 1</div>
+            <div class="delta">38.6% de los activos</div>
+        </div>
+        <div class="kpi-box green">
+            <div class="value">3,803,418</div>
+            <div class="label">Socios Comunicables</div>
+            <div class="delta positive">71.9% del Universo 1</div>
+        </div>
+        <div class="kpi-box">
+            <div class="value">1,482,451</div>
+            <div class="label">No Comunicables</div>
+            <div class="delta">28.1% del Universo 1</div>
+        </div>
+    </div>
+
+
+</div>
+
+<!-- SLIDE 4: CAMBIOS APLICADOS -->
+<div class="slide slide-content">
+    <h2>Cambios Aplicados</h2>
+
+    <h3>1. Depuración de Socios Duplicados</h3>
+    <ul>
+        <li>Se identificaron y excluyeron socios duplicados del Universo 1 mediante un motor de validación por pares</li>
+        <li>Criterios: coincidencia de nombre + apellido + fecha de nacimiento, confirmado por email, teléfono o dirección</li>
+        <li>Prevención de falsos positivos familiares (regla de apellido materno)</li>
+    </ul>
+
+    <h3>2. Exclusión de Santander (Vouchers)</h3>
+    <div class="note">
+        <strong>Decisión de negocio:</strong> Ya no se integra el segmento de Santander (vouchers) al Universo 1. 
+        Según la respuesta del área de Bancos, el beneficio se cancela automáticamente cuando se cancela la tarjeta, 
+        por lo que no se justifica mantenerlos como audiencia comunicable.
+    </div>
+</div>
+
+<!-- SLIDE 5: IMPACTO - COMPARATIVA -->
+<div class="slide slide-content">
+    <h2>Impacto en Universo 1</h2>
+    
+    <div class="comparison">
+        <div class="comp-box before">
+            <div class="title">Antes</div>
+            <div class="value">5,285,869</div>
+            <div class="sub">Universo 1</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="comp-box after">
+            <div class="title">Después</div>
+            <div class="value">4,770,253</div>
+            <div class="sub">Universo 1 (depurado)</div>
+        </div>
+    </div>
+
+    <div class="comparison">
+        <div class="comp-box before">
+            <div class="title">Comunicables (antes)</div>
+            <div class="value">3,803,418</div>
+            <div class="sub">71.9% del universo</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="comp-box after">
+            <div class="title">Comunicables (después)</div>
+            <div class="value">3,448,582</div>
+            <div class="sub">72.3% del universo</div>
+        </div>
+    </div>
+
+    <div class="kpi-grid" style="grid-template-columns: repeat(2, 1fr); margin-top: 30px;">
+        <div class="kpi-box red">
+            <div class="value">-515,616</div>
+            <div class="label">Reducción en Universo 1</div>
+            <div class="delta">-9.8% vs anterior</div>
+        </div>
+        <div class="kpi-box red">
+            <div class="value">-354,836</div>
+            <div class="label">Reducción en Comunicables</div>
+            <div class="delta">-9.3% vs anterior</div>
+        </div>
+    </div>
+</div>
+
+<!-- SLIDE 6: RESUMEN EJECUTIVO -->
+<div class="slide slide-content">
+    <h2>Resumen Ejecutivo</h2>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Métrica</th>
+                <th>Antes</th>
+                <th>Después</th>
+                <th>Diferencia</th>
+                <th>% Cambio</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Universo 1</strong></td>
+                <td class="number">5,285,869</td>
+                <td class="number">4,770,253</td>
+                <td class="number" style="color:#ef5350;">-515,616</td>
+                <td class="number" style="color:#ef5350;">-9.8%</td>
+            </tr>
+            <tr>
+                <td><strong>Comunicables</strong></td>
+                <td class="number">3,803,418</td>
+                <td class="number">3,448,582</td>
+                <td class="number" style="color:#ef5350;">-354,836</td>
+                <td class="number" style="color:#ef5350;">-9.3%</td>
+            </tr>
+            <tr>
+                <td><strong>% Comunicabilidad</strong></td>
+                <td class="number">71.9%</td>
+                <td class="number">72.3%</td>
+                <td class="number" style="color:#66bb6a;">+0.4 pp</td>
+                <td class="number" style="color:#66bb6a;">↑ mejora</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>Conclusiones</h3>
+    <ul>
+        <li><strong>Base más limpia:</strong> Se reduce el universo en ~516K socios que eran registros duplicados o asociados al beneficio Santander cancelado</li>
+        <li><strong>Mayor calidad:</strong> El porcentaje de comunicabilidad mejoró de 71.9% a 72.3%, indicando que los registros eliminados eran en su mayoría no comunicables</li>
+        <li><strong>Beneficio operativo:</strong> Menos envíos duplicados, mejor atribución de campañas, y reducción de costos de comunicación</li>
+        <li><strong>Santander:</strong> Excluido por decisión de Bancos — el beneficio de voucher se cancela junto con la tarjeta, no requiere comunicación post-cancelación</li>
+    </ul>
+
+    <div class="footer">
+        Customer Engineering | Aeromexico Rewards | Agosto 2026
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,8 @@
+# 1. TODO el pipeline completo (extracción + procesamiento):
+python queries/proyectos/Duplicados/main.py
+
+# 2. SOLO extraer de Redshift (genera el parquet y termina):
+python queries/proyectos/Duplicados/main.py --solo-extraccion
+
+# 3. Procesar SIN conectar a Redshift (usa el parquet que ya existe):
+python queries/proyectos/Duplicados/main.py --sin-extraccion

@@ -1,0 +1,14 @@
+{
+    "name": "Duplicados",
+    "description": "Deduplicación de socios: identificación de pares duplicados por nombre, apellido y fecha de nacimiento con validación de contacto",
+    "queries": [
+        {
+            "name": "candidatos",
+            "file": "duplicados.sql"
+        }
+    ],
+    "params": {
+        "export_format": "parquet",
+        "environment": "PROD"
+    }
+}
