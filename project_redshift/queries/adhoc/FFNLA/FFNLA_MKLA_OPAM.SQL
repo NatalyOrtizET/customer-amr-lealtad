@@ -87,17 +87,13 @@
  t.valcpn_rvn
  from datos d
  left join TDI t on t.ticket = d.txt_primarydocnbr*/
-select distinct b.txt_pnrlocatorid,
-    b.dt_pnrcreatedate,
-    b.txt_primarydocnbr,
-    b.txt_customerfullname,
-    b.txt_pnrkey_id,
-    u.num_uniid,
-    a.servicestartdate,
-    a.paxpnrorigin,
-    a.paxpnrdest,
-    a.vendorcode,
-    a.frequenttravelernbr,
+select distinct u.num_uniid,b.txt_pnrkey_id,
+    b.txt_pnrlocatorid, b.dt_pnrcreatedate,
+    a.servicestartdate as f_vuelo,
+    a.paxpnrorigin as origen, a.paxpnrdest as destino,
+    a.vendorcode, a.frequenttravelernbr as num_socio,
+    b.txt_primarydocnbr as ticket,
+    --b.txt_customerfullname
     e.editcode,
     r.valcpn_rvn
 from mdz_cust_eng.mdz_masters_ressuptktpax_tr b
